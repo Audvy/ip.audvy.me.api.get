@@ -167,13 +167,14 @@
     spy();
   }
 
-  // ---- Live request --------------------------------------------------------
+  // ---- Live request: runs on page load, and again from the button --------
   const send = $('send');
-  send.addEventListener('click', async () => {
+  async function sendRequest() {
     const body = $('response-body');
     const meta = $('response-meta');
     send.disabled = true;
     send.textContent = 'Sending…';
+    $('response-title').textContent = 'Your response · loading…';
     meta.className = 'panel-meta';
     meta.textContent = '';
     const started = performance.now();
@@ -181,7 +182,7 @@
       const response = await fetch(API_URL, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
       const data = await response.json();
       const ms = Math.round(performance.now() - started);
-      $('response-title').textContent = `Live response · ${response.status} ${response.statusText || (response.ok ? 'OK' : '')}`.trim();
+      $('response-title').textContent = `Your response · ${response.status} ${response.statusText || (response.ok ? 'OK' : '')}`.trim();
       meta.textContent = `${ms} ms`;
       meta.classList.add(response.ok ? 'ok' : 'err');
       body.textContent = JSON.stringify(data, null, 2);
@@ -195,7 +196,8 @@
       send.disabled = false;
       send.textContent = 'Send again';
     }
-  });
+  }
+  send.addEventListener('click', sendRequest);
 
   // ---- Starfield (same as audvy.me) ---------------------------------------
   const canvas = document.querySelector('.starfield');
@@ -223,6 +225,7 @@
   drawStars();
 
   // ---- Init ----------------------------------------------------------------
+  sendRequest();
   if (!examples.length) {
     codeEl.textContent = '// Examples failed to load. Please refresh the page.';
     return;
