@@ -84,7 +84,7 @@ Add `"s3:PutObjectAcl"` to the actions only if you set `S3_OBJECT_ACL`. If you u
 | Name | Kind | Value |
 | --- | --- | --- |
 | `AWS_ROLE_ARN` | secret | ARN of the role above |
-| `S3_BUCKET` | variable | Optional, defaults to `ip.audvy.me.api.get` |
+| `S3_BUCKET` | variable | Optional, defaults to `ip.audvy.me.api.get`. The bare name, `s3://ip.audvy.me.api.get` and `arn:aws:s3:::ip.audvy.me.api.get` all work. |
 | `AWS_REGION` | variable | Optional, defaults to `us-east-1` |
 | `S3_OBJECT_ACL` | variable | Optional. Set to `public-read` only if the bucket makes objects public with ACLs. Leave it unset if a bucket policy does this (the default for new buckets, where ACLs are disabled). |
 | `CLOUDFRONT_DISTRIBUTION_ID` | variable | Optional. If `/api` goes through a CloudFront distribution, it is invalidated after each deploy. |
