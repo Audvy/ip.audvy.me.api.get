@@ -1,83 +1,261 @@
-<!DOCTYPE html> 
-<html> 
-<head> 
-   <link href="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/prism.css" rel="stylesheet" /> 
-   <link href="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/styles.css" rel="stylesheet" /> 
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050506" />
+    <title>API Docs · ip.audvy.me</title>
+    <meta name="description" content="Free JSON API for your public IP address, location, network and client details. No key, CORS enabled, with examples in 44 programming languages." />
+    <meta name="author" content="Audvy" />
+    <link rel="canonical" href="https://ip.audvy.me/api" />
+    <link rel="icon" href="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/icon.ico" type="image/x-icon" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="The ip.audvy.me API" />
+    <meta property="og:description" content="Your public IP, location and network as JSON. No key, CORS enabled, examples in 44 languages." />
+    <meta property="og:url" content="https://ip.audvy.me/api" />
+    <meta property="og:image" content="https://s3.us-east-1.amazonaws.com/audvy.me/logo.jpg" />
 
-   <title>The ip.audvy.me API</title>
-</head> 
-<body> 
-   <div id="container">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/styles.css" rel="stylesheet" />
 
-      <div class="logo">
-         <a href="https://ip.audvy.me">
-           <div>
-             <img src="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/icon.ico" width="150" height="150" alt="projects">
-           </div>
-         </a>
-     </div>
-      <div class="intro">
-         The ip.audvy.me API
+    <!-- Prism core + autoloader: each language's grammar is fetched only when that example is shown -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" data-manual></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script defer src="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/examples.js"></script>
+    <script defer src="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/docs.js"></script>
+  </head>
+  <body>
+    <canvas class="starfield" aria-hidden="true"></canvas>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a class="brand" href="https://ip.audvy.me/" aria-label="ip.audvy.me home"><span class="mark" aria-hidden="true"></span>ip.audvy.me</a>
+        <nav aria-label="Main navigation">
+          <a href="https://ip.audvy.me/">My IP</a>
+          <a href="https://ip.audvy.me/api" aria-current="page">API docs</a>
+          <a href="#examples">Examples</a>
+          <a href="https://audvy.me/">audvy.me</a>
+        </nav>
       </div>
-      <div class="instructions">
-         Calling <Code><a href="https://ip.audvy.me/api/json" class="link" target="_blank" style="text-align: center; align-items: center; text-decoration: none">ip.audvy.me/api/json</a></Code> will result in a JSON response in the following format
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="kicker">Developer documentation</div>
+        <h1>The ip.audvy.me <span>API</span></h1>
+        <p>One request returns the caller's public IP address, approximate location, network provider and client details as JSON. It's free, needs no API key, and works from servers, scripts and browsers.</p>
+        <div class="facts">
+          <span class="fact"><b>GET</b> only</span>
+          <span class="fact">No API key</span>
+          <span class="fact">CORS enabled</span>
+          <span class="fact">JSON · UTF-8</span>
+          <span class="fact">IPv4 &amp; IPv6</span>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="#try">Try it live</a>
+          <a class="button" href="#examples">Code examples</a>
+          <a class="button" href="#response">Response fields</a>
+        </div>
+      </section>
+
+      <section class="section" id="try">
+        <div class="section-head">
+          <div class="kicker">Endpoint</div>
+          <h2>One request, everything you need</h2>
+          <p>Send a <code>GET</code> request. The response describes whoever made it: your server, your user's browser, or this page when you press <b>Send request</b>.</p>
+        </div>
+
+        <div class="endpoint">
+          <span class="method">GET</span>
+          <span class="url"><span class="host">https://ip.audvy.me</span>/api/json</span>
+          <button class="button small" type="button" data-copy="https://ip.audvy.me/api/json">Copy URL</button>
+          <button class="button small primary" type="button" id="send">Send request</button>
+        </div>
+
+        <div class="split">
+          <div class="panel tall">
+            <div class="panel-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="panel-title">Terminal</span>
+              <button class="button small" type="button" data-copy="curl https://ip.audvy.me/api/json">Copy</button>
+            </div>
+            <pre><code class="language-bash">curl https://ip.audvy.me/api/json
+
+# Just the IP address
+curl -s https://ip.audvy.me/api/json | jq -r .ip
+
+# City and country
+curl -s https://ip.audvy.me/api/json \
+  | jq -r '"\(.location.city), \(.location.country)"'</code></pre>
+          </div>
+
+          <div class="panel tall">
+            <div class="panel-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="panel-title" id="response-title">Example response · 200 OK</span>
+              <span class="panel-meta" id="response-meta"></span>
+              <button class="button small" type="button" data-copy-target="response-body">Copy</button>
+            </div>
+            <pre><code class="language-json" id="response-body">{
+  "ipv4": "203.0.113.24",
+  "ip": "203.0.113.24",
+  "ipVersion": 4,
+  "location": {
+    "city": "Buffalo",
+    "region": "New York",
+    "regionCode": "NY",
+    "country": "United States",
+    "countryCode": "US",
+    "continent": "North America",
+    "postalCode": "14202",
+    "latitude": 42.886,
+    "longitude": -78.878,
+    "timeZone": "America/New_York"
+  },
+  "network": {
+    "asn": 11351,
+    "isp": "Spectrum",
+    "organization": "Charter Communications",
+    "domain": "spectrum.com"
+  },
+  "client": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "browser": "Chrome 131",
+    "operatingSystem": "Windows 10/11",
+    "deviceType": "Desktop",
+    "language": "en-US"
+  },
+  "request": {
+    "method": "GET",
+    "protocol": "https",
+    "timestamp": "2026-12-01T15:04:05+00:00"
+  }
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="response">
+        <div class="section-head">
+          <div class="kicker">Response</div>
+          <h2>Response fields</h2>
+          <p>Every field is always present, so the shape never changes. Values that can't be determined are <code>null</code>. Location comes from IP geolocation, so it's approximate and usually points to your provider's nearest hub.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>ip</code></td><td><span class="type">string</span></td><td><p>Public IP address of the caller, IPv4 or IPv6.</p></td></tr>
+              <tr><td><code>ipVersion</code></td><td><span class="type">4 | 6</span></td><td><p>IP protocol version of <code>ip</code>.</p></td></tr>
+              <tr><td><code>ipv4</code></td><td><span class="type">string</span></td><td><p>Legacy field, identical to <code>ip</code>. Kept so clients written for the original API keep working.</p></td></tr>
+
+              <tr class="group"><td><code>location</code></td><td><span class="type">object</span></td><td><p>Approximate location of the IP address.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>city</code></td><td><span class="type">string?</span></td><td><p>City name, e.g. <code>"Buffalo"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>region</code></td><td><span class="type">string?</span></td><td><p>State, province or region name.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>regionCode</code></td><td><span class="type">string?</span></td><td><p>Region code, e.g. <code>"NY"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>country</code></td><td><span class="type">string?</span></td><td><p>Country name in English.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>countryCode</code></td><td><span class="type">string?</span></td><td><p>ISO 3166-1 alpha-2 country code, e.g. <code>"US"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>continent</code></td><td><span class="type">string?</span></td><td><p>Continent name.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>postalCode</code></td><td><span class="type">string?</span></td><td><p>Postal / ZIP code of the area.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>latitude</code></td><td><span class="type">number?</span></td><td><p>Approximate latitude in decimal degrees.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>longitude</code></td><td><span class="type">number?</span></td><td><p>Approximate longitude in decimal degrees.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>timeZone</code></td><td><span class="type">string?</span></td><td><p>IANA time zone, e.g. <code>"America/New_York"</code>.</p></td></tr>
+
+              <tr class="group"><td><code>network</code></td><td><span class="type">object</span></td><td><p>Who operates the IP address.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>asn</code></td><td><span class="type">number?</span></td><td><p>Autonomous System Number, e.g. <code>11351</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>isp</code></td><td><span class="type">string?</span></td><td><p>Internet service provider.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>organization</code></td><td><span class="type">string?</span></td><td><p>Organization that owns the address block.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>domain</code></td><td><span class="type">string?</span></td><td><p>Provider's domain name.</p></td></tr>
+
+              <tr class="group"><td><code>client</code></td><td><span class="type">object</span></td><td><p>Details about the software that made the request.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>userAgent</code></td><td><span class="type">string?</span></td><td><p>Raw <code>User-Agent</code> header.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>browser</code></td><td><span class="type">string?</span></td><td><p>Browser or HTTP client with its major version, e.g. <code>"Firefox 133"</code> or <code>"curl 8"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>operatingSystem</code></td><td><span class="type">string?</span></td><td><p>Operating system, e.g. <code>"macOS"</code> or <code>"Android 14"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>deviceType</code></td><td><span class="type">string?</span></td><td><p><code>"Desktop"</code>, <code>"Mobile"</code>, <code>"Tablet"</code>, <code>"Smart TV"</code>, <code>"Bot"</code> or <code>"Script / CLI"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>language</code></td><td><span class="type">string?</span></td><td><p>Preferred language from <code>Accept-Language</code>, e.g. <code>"en-US"</code>.</p></td></tr>
+
+              <tr class="group"><td><code>request</code></td><td><span class="type">object</span></td><td><p>Details about this request.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>method</code></td><td><span class="type">string?</span></td><td><p>HTTP method, normally <code>"GET"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>protocol</code></td><td><span class="type">string?</span></td><td><p><code>"https"</code> or <code>"http"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>timestamp</code></td><td><span class="type">string</span></td><td><p>Server time in ISO 8601 (UTC).</p></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" id="examples">
+        <div class="section-head">
+          <div class="kicker">Code examples</div>
+          <h2>Use it in your language</h2>
+          <p>Each example parses the response with that language's standard or most widely used JSON library, not string slicing, and prints the IP address, city, country and ISP. Copy, paste and run.</p>
+        </div>
+
+        <div class="picker">
+          <label for="language">Language</label>
+          <div class="select-wrap">
+            <select id="language" aria-label="Programming language"></select>
+          </div>
+          <span class="count" id="language-count"></span>
+        </div>
+        <div class="quick" id="quick" aria-label="Popular languages"></div>
+
+        <div class="panel">
+          <div class="panel-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="panel-title" id="example-file">Program.cs</span>
+            <button class="button small" type="button" data-copy-target="example-code">Copy code</button>
+          </div>
+          <div class="example-info" id="example-info"></div>
+          <pre><code id="example-code">Loading examples…</code></pre>
+        </div>
+      </section>
+
+      <section class="section" id="notes">
+        <div class="section-head">
+          <div class="kicker">Good to know</div>
+          <h2>Notes</h2>
+        </div>
+        <div class="notes">
+          <article class="note-card">
+            <h3>Handle nulls</h3>
+            <p>Location and network fields are <code>null</code> when the IP can't be placed, for example private networks, some VPNs and brand-new address ranges. Every example falls back to <code>"unknown"</code>.</p>
+          </article>
+          <article class="note-card">
+            <h3>Approximate location</h3>
+            <p>IP geolocation is usually accurate to the country and often to the city. It is never a street address. Treat coordinates as the centre of an area.</p>
+          </article>
+          <article class="note-card">
+            <h3>Browsers welcome</h3>
+            <p>Responses include <code>Access-Control-Allow-Origin: *</code>, so front-end code on any domain can call the API directly with <code>fetch</code>.</p>
+          </article>
+          <article class="note-card">
+            <h3>Backwards compatible</h3>
+            <p>The original response was <code>{"ipv4": "…"}</code>. That field is still there, so older integrations keep working. New code should read <code>ip</code>.</p>
+          </article>
+          <article class="note-card">
+            <h3>Be kind</h3>
+            <p>The API is free and has no key. Please cache results instead of calling it in a tight loop. Your public IP rarely changes more than once a day.</p>
+          </article>
+          <article class="note-card">
+            <h3>See it visually</h3>
+            <p>Open <a class="inline" href="https://ip.audvy.me/" style="color: var(--accent); font-weight: 700">ip.audvy.me</a> for the same data on a map, with live local time and device details.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footer-row">
+        <a class="brand" href="https://audvy.me/"><span class="mark" aria-hidden="true"></span>audvy.me</a>
+        <div>
+          <a href="https://ip.audvy.me/">My IP</a>
+          <a href="https://github.com/Audvy">GitHub</a>
+          <a href="https://www.linkedin.com/in/audvy/">LinkedIn</a>
+          <a href="https://audvy.me/">Home</a>
+        </div>
       </div>
-      <div class="codeblock">
-         <pre>
-            <code class="language-json">
-         
-               {
-                  "ipv4":"xxx.xxx.xxx.xxx"
-               }
-         
-            </code>
-         </pre>
-      </div>
-      <div class="instructions">
-         To parse using C#
-      </div>
-      <div class="parse_csharp codeblock">
-         <pre>
-            <code class="line-numbers language-csharp">
-         
-               using System.Net;
-
-
-               namespace IPGrabber
-               {
-                  class IPv4Address
-                  {
-                     private static async Task&lt;IPAddress?&gt; GetIpAddress()
-                     {
-                           var GetMessageFromSite = (await new HttpClient().GetStringAsync("https://ip.audvy.me/api/json"))
-                              .Replace("\\r\\n", "").Replace("\\n", "").Trim();
-
-                           int pFrom = GetMessageFromSite.IndexOf("&#123;\"ipv4\":\"") + "&#123;\"ipv4\":\"".Length;
-                           int pTo = GetMessageFromSite.LastIndexOf&#40;"\"}"&#41;;
-
-                           String result = GetMessageFromSite.Substring(pFrom, pTo - pFrom);
-
-                           if (!IPAddress.TryParse(result, out var ipAddress)) return null;
-                           return ipAddress;
-                     }
-
-                     public static string GetIP()
-                     {
-                           var externalIpTask = GetIpAddress();
-                           GetIpAddress().Wait();
-                           var externalIpString = externalIpTask.Result ?? IPAddress.Loopback;
-
-                           return externalIpString.ToString();
-                     }
-                  }
-               &#125;
-         
-            </code>
-         </pre>
-      </div>
-      
-   </div>
-
-   <script src="https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/prism.js"></script> 
-</body> 
+    </footer>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
 </html>
