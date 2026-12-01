@@ -104,29 +104,29 @@ curl -s https://ip.audvy.me/api/json \
   "ip": "203.0.113.24",
   "ipVersion": 4,
   "location": {
-    "city": "Buffalo",
-    "region": "New York",
-    "regionCode": "NY",
-    "country": "United States",
-    "countryCode": "US",
-    "continent": "North America",
-    "postalCode": "14202",
-    "latitude": 42.886,
-    "longitude": -78.878,
-    "timeZone": "America/New_York"
+    "city": "Sydney",
+    "region": "New South Wales",
+    "regionCode": "NSW",
+    "country": "Australia",
+    "countryCode": "AU",
+    "continent": "Oceania",
+    "postalCode": "2000",
+    "latitude": -33.8688,
+    "longitude": 151.2093,
+    "timeZone": "Australia/Sydney"
   },
   "network": {
-    "asn": 11351,
-    "isp": "Spectrum",
-    "organization": "Charter Communications",
-    "domain": "spectrum.com"
+    "asn": 64500,
+    "isp": "Example Telecom",
+    "organization": "Example Networks Pty Ltd",
+    "domain": "example.net"
   },
   "client": {
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
     "browser": "Chrome 131",
     "operatingSystem": "Windows 10/11",
     "deviceType": "Desktop",
-    "language": "en-US"
+    "language": "en-AU"
   },
   "request": {
     "method": "GET",
@@ -153,19 +153,19 @@ curl -s https://ip.audvy.me/api/json \
               <tr><td><code>ipv4</code></td><td><span class="type">string</span></td><td><p>Legacy field, identical to <code>ip</code>. Kept so clients written for the original API keep working.</p></td></tr>
 
               <tr class="group"><td><code>location</code></td><td><span class="type">object</span></td><td><p>Approximate location of the IP address.</p></td></tr>
-              <tr><td><span class="indent">└ </span><code>city</code></td><td><span class="type">string?</span></td><td><p>City name, e.g. <code>"Buffalo"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>city</code></td><td><span class="type">string?</span></td><td><p>City name, e.g. <code>"Sydney"</code>.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>region</code></td><td><span class="type">string?</span></td><td><p>State, province or region name.</p></td></tr>
-              <tr><td><span class="indent">└ </span><code>regionCode</code></td><td><span class="type">string?</span></td><td><p>Region code, e.g. <code>"NY"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>regionCode</code></td><td><span class="type">string?</span></td><td><p>Region code, e.g. <code>"NSW"</code>.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>country</code></td><td><span class="type">string?</span></td><td><p>Country name in English.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>countryCode</code></td><td><span class="type">string?</span></td><td><p>ISO 3166-1 alpha-2 country code, e.g. <code>"US"</code>.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>continent</code></td><td><span class="type">string?</span></td><td><p>Continent name.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>postalCode</code></td><td><span class="type">string?</span></td><td><p>Postal / ZIP code of the area.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>latitude</code></td><td><span class="type">number?</span></td><td><p>Approximate latitude in decimal degrees.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>longitude</code></td><td><span class="type">number?</span></td><td><p>Approximate longitude in decimal degrees.</p></td></tr>
-              <tr><td><span class="indent">└ </span><code>timeZone</code></td><td><span class="type">string?</span></td><td><p>IANA time zone, e.g. <code>"America/New_York"</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>timeZone</code></td><td><span class="type">string?</span></td><td><p>IANA time zone, e.g. <code>"Australia/Sydney"</code>.</p></td></tr>
 
               <tr class="group"><td><code>network</code></td><td><span class="type">object</span></td><td><p>Who operates the IP address.</p></td></tr>
-              <tr><td><span class="indent">└ </span><code>asn</code></td><td><span class="type">number?</span></td><td><p>Autonomous System Number, e.g. <code>11351</code>.</p></td></tr>
+              <tr><td><span class="indent">└ </span><code>asn</code></td><td><span class="type">number?</span></td><td><p>Autonomous System Number, e.g. <code>64500</code>.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>isp</code></td><td><span class="type">string?</span></td><td><p>Internet service provider.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>organization</code></td><td><span class="type">string?</span></td><td><p>Organization that owns the address block.</p></td></tr>
               <tr><td><span class="indent">└ </span><code>domain</code></td><td><span class="type">string?</span></td><td><p>Provider's domain name.</p></td></tr>
