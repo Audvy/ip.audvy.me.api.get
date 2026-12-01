@@ -123,6 +123,50 @@
     }
   }
 
+  // ---- Nav underline: "Code examples" while the examples section is in view --
+  const nav = document.querySelector('nav');
+  const docsLink = nav?.querySelector('a[aria-current="page"]');
+  const examplesLink = nav?.querySelector('a[href="#examples"]');
+  const examplesSection = $('examples');
+  if (docsLink && examplesLink && examplesSection) {
+    let current = null;
+    let lockedUntil = 0;
+    const setCurrent = (link) => {
+      if (link === current) return;
+      current = link;
+      docsLink.toggleAttribute('aria-current', link === docsLink);
+      if (link === docsLink) docsLink.setAttribute('aria-current', 'page');
+      examplesLink.toggleAttribute('aria-current', link === examplesLink);
+      if (link === examplesLink) examplesLink.setAttribute('aria-current', 'location');
+    };
+    const spy = () => {
+      if (Date.now() < lockedUntil) return;
+      const line = window.innerHeight * 0.35;
+      const box = examplesSection.getBoundingClientRect();
+      setCurrent(box.top <= line && box.bottom > line ? examplesLink : docsLink);
+    };
+    // Any link to #examples (header or "Code examples" button) underlines Examples right away,
+    // and the scroll spy pauses while the smooth scroll is still travelling.
+    document.querySelectorAll('a[href="#examples"]').forEach((a) =>
+      a.addEventListener('click', () => {
+        setCurrent(examplesLink);
+        lockedUntil = Date.now() + 1200;
+      }));
+    docsLink.addEventListener('click', (event) => {
+      // Already on the docs page: scroll to the top instead of reloading.
+      if (location.pathname.replace(/\/$/, '').endsWith('/api')) {
+        event.preventDefault();
+        lockedUntil = 0;
+        setCurrent(docsLink);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+    addEventListener('scroll', spy, { passive: true });
+    addEventListener('scrollend', () => { lockedUntil = 0; spy(); });
+    addEventListener('resize', spy, { passive: true });
+    spy();
+  }
+
   // ---- Live request --------------------------------------------------------
   const send = $('send');
   send.addEventListener('click', async () => {

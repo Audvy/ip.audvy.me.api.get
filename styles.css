@@ -46,6 +46,23 @@ p code, td code, li code { font-size: 0.88em; background: var(--surface-2); bord
   display: block; width: 21px; height: 26px; flex: none; background: var(--accent);
   clip-path: polygon(37% 0, 62% 0, 100% 100%, 77% 100%, 49% 26%, 23% 100%, 0 100%, 37% 0, 37% 74%, 43% 59%, 57% 59%, 63% 74%, 37% 74%);
 }
+/* "ip.audvy.me" logo: "audvy.me" links to the main site, with underline, red dots and a tooltip on hover */
+.brand.brand-split { position: relative; gap: 0; }
+.brand-home { display: inline-flex; align-items: center; gap: 10px; }
+.brand-dot { transition: color 0.15s; }
+.brand-parent {
+  text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 5px;
+  text-decoration-color: transparent; transition: text-decoration-color 0.15s;
+}
+.brand-parent:hover, .brand-parent:focus-visible { text-decoration-color: currentColor; }
+.brand:has(.brand-parent:hover) .brand-dot, .brand:has(.brand-parent:focus-visible) .brand-dot { color: var(--accent); }
+.brand-tip {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 30;
+  padding: 5px 11px; border-radius: 8px; border: 1px solid #4a2a33; background: #1e1519;
+  color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: 0; white-space: nowrap;
+  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 0.15s, transform 0.15s;
+}
+.brand-parent:hover ~ .brand-tip, .brand-parent:focus-visible ~ .brand-tip { opacity: 1; transform: none; }
 nav { display: flex; gap: 28px; align-items: center; }
 nav a { color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; }
 nav a:hover, nav [aria-current] { color: var(--ink); }
@@ -67,10 +84,6 @@ nav [aria-current] { text-decoration: underline; text-decoration-color: var(--ac
 
 /* Hero */
 .hero { position: relative; padding: 72px 0 52px; overflow-x: clip; }
-.hero::after {
-  content: ''; position: absolute; z-index: -1; right: -6%; top: -10%; width: min(560px, 70vw); aspect-ratio: 1;
-  border-radius: 50%; background: radial-gradient(circle, #9c131e40 0%, #7c151f1f 40%, transparent 68%); pointer-events: none;
-}
 .hero h1 { font-size: clamp(44px, 7.5vw, 92px); font-weight: 800; letter-spacing: -0.06em; margin: 16px 0 18px; }
 .hero h1 span { color: var(--accent); }
 .hero p { font-size: 18px; max-width: 60ch; }
