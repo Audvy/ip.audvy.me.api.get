@@ -123,7 +123,7 @@
     }
   }
 
-  // ---- Nav underline: "Examples" while the examples section is in view ------
+  // ---- Nav underline: "Code examples" while the examples section is in view --
   const nav = document.querySelector('nav');
   const docsLink = nav?.querySelector('a[aria-current="page"]');
   const examplesLink = nav?.querySelector('a[href="#examples"]');
