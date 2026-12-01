@@ -1,0 +1,159 @@
+# Builds the API docs site and deploys it to the ip.audvy.me.api.get S3 bucket.
+#
+#   pull request  -> build + checks, upload dist/ as an artifact (no deploy)
+#   push to main  -> build + checks + upload to S3 + verify the live files
+#   manual run    -> same as a push (Actions tab > "Run workflow")
+#
+# AWS setup (see DEPLOYMENT.md):
+#   secrets.AWS_ROLE_ARN                            IAM role assumed through GitHub OIDC (recommended), or
+#   secrets.AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY  an IAM user's access keys
+# Optional repository variables:
+#   vars.S3_BUCKET                   default: ip.audvy.me.api.get
+#   vars.AWS_REGION                  default: us-east-1
+#   vars.S3_OBJECT_ACL               e.g. public-read, only if the bucket uses ACLs instead of a bucket policy
+#   vars.CLOUDFRONT_DISTRIBUTION_ID  if a CloudFront distribution caches /api, it is invalidated after deploy
+name: Deploy to S3
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: s3-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+  S3_BUCKET: ${{ vars.S3_BUCKET || 'ip.audvy.me.api.get' }}
+
+jobs:
+  build:
+    name: Build & check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build site
+        run: python3 build_site.py
+        env:
+          ASSET_BASE_URL: https://s3.${{ env.AWS_REGION }}.amazonaws.com/${{ env.S3_BUCKET }}/
+
+      - name: Check examples.js is up to date
+        run: |
+          if ! git diff --quiet -- examples.js; then
+            echo "::error::examples.js is out of date. Run 'python3 build_examples.py' and commit the result."
+            git diff --stat -- examples.js
+            exit 1
+          fi
+
+      - name: Check JavaScript
+        run: |
+          node --check dist/docs.js
+          node --check dist/examples.js
+          node -e "
+            global.window = {};
+            require('./dist/examples.js');
+            const ex = window.IP_API_EXAMPLES;
+            if (!Array.isArray(ex) || ex.length < 40) throw new Error('expected at least 40 examples, got ' + (ex && ex.length));
+            for (const e of ex) for (const k of ['id', 'name', 'prism', 'filename', 'code']) if (!e[k]) throw new Error(e.id + ' is missing ' + k);
+            console.log(ex.length + ' examples OK');
+          "
+
+      - name: Check page links
+        run: |
+          # Every relative asset reference must have been rewritten to the bucket URL.
+          if grep -nE '(href|src)="(styles\.css|docs\.js|examples\.js|icon\.ico)"' dist/api.html; then
+            echo "::error::dist/api.html still has relative asset links"
+            exit 1
+          fi
+          echo "$(grep -c "$S3_BUCKET/" dist/api.html) asset links point at the bucket"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+          retention-days: 14
+
+  deploy:
+    name: Deploy to S3
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write   # needed for OIDC
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Upload to S3
+        env:
+          S3_OBJECT_ACL: ${{ vars.S3_OBJECT_ACL }}
+        run: |
+          set -euo pipefail
+          acl=()
+          if [ -n "${S3_OBJECT_ACL:-}" ]; then acl=(--acl "$S3_OBJECT_ACL"); fi
+
+          put() {  # file, content type, cache control
+            aws s3 cp "dist/$1" "s3://$S3_BUCKET/$1" --content-type "$2" --cache-control "$3" "${acl[@]}" --only-show-errors
+            echo "  uploaded $1 ($2)"
+          }
+
+          # Assets are referenced with ?v=<content hash>, so they can be cached for a day.
+          put styles.css  "text/css; charset=utf-8"         "public, max-age=86400"
+          put docs.js     "text/javascript; charset=utf-8"  "public, max-age=86400"
+          put examples.js "text/javascript; charset=utf-8"  "public, max-age=86400"
+          put icon.ico    "image/x-icon"                    "public, max-age=86400"
+          put logo.png    "image/png"                       "public, max-age=86400"
+          # Upload the page last so it never points at assets that aren't there yet.
+          put api.html    "text/html; charset=utf-8"        "public, max-age=300"
+
+      - name: Invalidate CloudFront
+        if: vars.CLOUDFRONT_DISTRIBUTION_ID != ''
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/api" "/api/" --query Invalidation.Id --output text
+
+      - name: Verify deployment
+        run: |
+          set -euo pipefail
+          base="https://s3.$AWS_REGION.amazonaws.com/$S3_BUCKET"
+          build=$(grep -o 'name="build" content="[^"]*"' dist/api.html | cut -d'"' -f4)
+
+          # Read back through the API (works even if the bucket isn't public)...
+          aws s3 cp "s3://$S3_BUCKET/api.html" - | grep -q "content=\"$build\"" \
+            || { echo "::error::api.html in the bucket is not build $build"; exit 1; }
+
+          # ...and check what visitors get.
+          for f in api.html styles.css docs.js examples.js; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$base/$f")
+            echo "  $f -> HTTP $code"
+            [ "$code" = "200" ] || { echo "::error::$base/$f returned HTTP $code"; exit 1; }
+          done
+          echo "### Deployed build \`$build\` to \`s3://$S3_BUCKET\`" >> "$GITHUB_STEP_SUMMARY"

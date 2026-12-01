@@ -1,19 +1,35 @@
 # Deployment
 
-The ip.audvy.me/api documentation page runs on AWS Lambda (.NET 8, `dotnet8` runtime, x86_64) as the function **`ip-audvy-me-api`** in `us-east-1`.
+The docs page at https://ip.audvy.me/api is a static site in the S3 bucket **`ip.audvy.me.api.get`** (`us-east-1`).
+GitHub Actions builds it and uploads it on every push to `main`.
 
-## GitHub Actions
+## What gets deployed
 
-`.github/workflows/lambda.yml` runs on:
+`python3 build_site.py` writes the site to `dist/`:
+
+| Object | Content-Type | Cache-Control |
+| --- | --- | --- |
+| `api.html` | `text/html; charset=utf-8` | `public, max-age=300` |
+| `styles.css` | `text/css; charset=utf-8` | `public, max-age=86400` |
+| `docs.js` | `text/javascript; charset=utf-8` | `public, max-age=86400` |
+| `examples.js` | `text/javascript; charset=utf-8` | `public, max-age=86400` |
+| `icon.ico` | `image/x-icon` | `public, max-age=86400` |
+| `logo.png` | `image/png` | `public, max-age=86400` |
+
+In the repository, `api.html` links to `styles.css`, `docs.js`, `examples.js` and `icon.ico` by relative path, so you can preview it by opening the file. The page is served from `ip.audvy.me/api`, where those relative links would break, so the build rewrites them to absolute bucket URLs with a content hash, e.g. `https://s3.us-east-1.amazonaws.com/ip.audvy.me.api.get/styles.css?v=9030d8c4e2`. When a file changes, its URL changes too, so visitors get the new version immediately even though assets are cached for a day.
+
+The build also regenerates `examples.js` from `examples/` and adds `<meta name="build" content="<commit>">` to the page, so you can see which commit is live.
+
+`prism.css` and `prism.js` in the bucket are no longer used; highlighting now comes from cdnjs. The workflow leaves them alone, and you can delete them whenever you like.
+
+## GitHub Actions (`.github/workflows/deploy-s3.yml`)
 
 | Event | What happens |
 | --- | --- |
-| Pull request to `main` | Restore, build, run tests, publish (`linux-x64`, ReadyToRun) and upload `lambda.zip` as an artifact |
-| Push to `main` / manual run | All of the above, then deploy to Lambda, publish a numbered version, and smoke-test it with `.github/lambda-smoke-event.json` |
+| Pull request to `main` | Build, check that `examples.js` is up to date, syntax-check the JavaScript, check every asset link was rewritten, and upload `dist/` as an artifact |
+| Push to `main` / manual run | All of the above, then upload to S3 (assets first, `api.html` last), optionally invalidate CloudFront, and verify the files are live |
 
 The deploy job uses the `production` environment. In **Settings → Environments** you can add required reviewers so each deploy waits for approval.
-
-The first run **creates** the function, so set the repository variable `LAMBDA_ROLE_ARN` to an execution role first. A role with only the `AWSLambdaBasicExecutionRole` managed policy is enough.
 
 ## One-time AWS setup
 
@@ -27,7 +43,7 @@ aws iam create-open-id-connect-provider \
   --client-id-list sts.amazonaws.com
 ```
 
-Create a role, e.g. `github-actions-ip-audvy-me`, with this trust policy:
+Create a role, e.g. `github-actions-ip-audvy-me-api-docs`, with this trust policy:
 
 ```json
 {
@@ -44,9 +60,6 @@ Create a role, e.g. `github-actions-ip-audvy-me`, with this trust policy:
 }
 ```
 
-To share one role across the three Lambda repos, use a list of `sub` values:
-`repo:Audvy/ipaudvymeroot:*`, `repo:Audvy/ip-audvy-me-json:*`, `repo:Audvy/ip.audvy.me.api.get:*`.
-
 Attach this permissions policy:
 
 ```json
@@ -55,26 +68,14 @@ Attach this permissions policy:
   "Statement": [
     {
       "Effect": "Allow",
-      "Action": [
-        "lambda:GetFunction",
-        "lambda:CreateFunction",
-        "lambda:UpdateFunctionCode",
-        "lambda:PublishVersion",
-        "lambda:InvokeFunction"
-      ],
-      "Resource": "arn:aws:lambda:us-east-1:<account-id>:function:ip-audvy-me-api*"
-    },
-    {
-      "Effect": "Allow",
-      "Action": "iam:PassRole",
-      "Resource": "<execution role ARN>",
-      "Condition": { "StringEquals": { "iam:PassedToService": "lambda.amazonaws.com" } }
+      "Action": ["s3:PutObject", "s3:GetObject"],
+      "Resource": "arn:aws:s3:::ip.audvy.me.api.get/*"
     }
   ]
 }
 ```
 
-(`CreateFunction` and `iam:PassRole` are only used when the function doesn't exist yet.)
+Add `"s3:PutObjectAcl"` to the actions only if you set `S3_OBJECT_ACL`. If you use CloudFront, also allow `cloudfront:CreateInvalidation` on your distribution.
 
 ### 2. Configure the repository
 
@@ -83,36 +84,21 @@ Attach this permissions policy:
 | Name | Kind | Value |
 | --- | --- | --- |
 | `AWS_ROLE_ARN` | secret | ARN of the role above |
-| `LAMBDA_ROLE_ARN` | variable | Lambda execution role (only needed to create the function) |
-| `LAMBDA_FUNCTION_NAME` | variable | Optional, defaults to `ip-audvy-me-api` |
+| `S3_BUCKET` | variable | Optional, defaults to `ip.audvy.me.api.get` |
 | `AWS_REGION` | variable | Optional, defaults to `us-east-1` |
+| `S3_OBJECT_ACL` | variable | Optional. Set to `public-read` only if the bucket makes objects public with ACLs. Leave it unset if a bucket policy does this (the default for new buckets, where ACLs are disabled). |
+| `CLOUDFRONT_DISTRIBUTION_ID` | variable | Optional. If `/api` goes through a CloudFront distribution, it is invalidated after each deploy. |
 
 If you'd rather not use OIDC, leave `AWS_ROLE_ARN` empty and set the `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` secrets from an IAM user with the same permissions.
-
-## Switching /api from S3 to the Lambda
-
-The docs page used to be static files in the `ip.audvy.me.api.get` S3 bucket. The new `ip-audvy-me-api` Lambda serves the whole page in one response, with CSS, JavaScript, example code and icon inlined, so only one route is needed:
-
-1. Run the workflow once to create the function. Set `LAMBDA_ROLE_ARN` first (see below).
-2. In API Gateway, point the `GET /api` method at the `ip-audvy-me-api` function using **Lambda proxy integration**, then deploy the stage.
-   Keep `/api/json` pointing at `ip-audvy-me-json`; API Gateway matches the more specific path.
-3. When prompted, allow API Gateway to invoke the function. Or run:
-   ```bash
-   aws lambda add-permission --function-name ip-audvy-me-api --statement-id apigateway-get-api \
-     --action lambda:InvokeFunction --principal apigateway.amazonaws.com \
-     --source-arn "arn:aws:execute-api:us-east-1:<account-id>:<api-id>/*/GET/api"
-   ```
-
-To preview locally, open `api.html` in a browser; it loads `styles.css`, `examples.js` and `docs.js` from the same folder.
 
 ## Deploying by hand
 
 ```bash
-dotnet publish ipaudvymeapi/ipaudvymeapi.csproj -c Release -r linux-x64 --self-contained false -o publish
-(cd publish && zip -qr ../lambda.zip .)
-aws lambda update-function-code --function-name ip-audvy-me-api --zip-file fileb://lambda.zip
+python3 build_site.py
+aws s3 cp dist/ s3://ip.audvy.me.api.get/ --recursive --exclude "api.html"
+aws s3 cp dist/api.html s3://ip.audvy.me.api.get/api.html --content-type "text/html; charset=utf-8"
 ```
 
 ## Rolling back
 
-Every deploy publishes a numbered version, and the Actions run summary shows which one. To roll back, point your API Gateway integration (or an alias) at an earlier version. Alternatively, re-run an older workflow run from the Actions tab.
+Revert the commit on `main` and push, or re-run an older successful workflow run from the Actions tab. Enabling **bucket versioning** also lets you restore earlier object versions from the S3 console.
