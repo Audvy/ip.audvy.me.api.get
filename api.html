@@ -65,14 +65,14 @@
         <div class="section-head">
           <div class="kicker">Endpoint</div>
           <h2>One request, everything you need</h2>
-          <p>Send a <code>GET</code> request. The response describes whoever made it: your server, your user's browser, or this page when you press <b>Send request</b>.</p>
+          <p>Send a <code>GET</code> request. The response describes whoever made it: your server, your user's browser, or, below, <b>you</b>. This page requested it when it loaded.</p>
         </div>
 
         <div class="endpoint">
           <span class="method">GET</span>
           <span class="url"><span class="host">https://ip.audvy.me</span>/api/json</span>
           <button class="button small" type="button" data-copy="https://ip.audvy.me/api/json">Copy URL</button>
-          <button class="button small primary" type="button" id="send">Send request</button>
+          <button class="button small primary" type="button" id="send">Send again</button>
         </div>
 
         <div class="split">
@@ -95,45 +95,11 @@ curl -s https://ip.audvy.me/api/json \
           <div class="panel tall">
             <div class="panel-bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="panel-title" id="response-title">Example response · 200 OK</span>
+              <span class="panel-title" id="response-title">Your response · loading…</span>
               <span class="panel-meta" id="response-meta"></span>
               <button class="button small" type="button" data-copy-target="response-body">Copy</button>
             </div>
-            <pre><code class="language-json" id="response-body">{
-  "ipv4": "203.0.113.24",
-  "ip": "203.0.113.24",
-  "ipVersion": 4,
-  "location": {
-    "city": "Sydney",
-    "region": "New South Wales",
-    "regionCode": "NSW",
-    "country": "Australia",
-    "countryCode": "AU",
-    "continent": "Oceania",
-    "postalCode": "2000",
-    "latitude": -33.8688,
-    "longitude": 151.2093,
-    "timeZone": "Australia/Sydney"
-  },
-  "network": {
-    "asn": 64500,
-    "isp": "Example Telecom",
-    "organization": "Example Networks Pty Ltd",
-    "domain": "example.net"
-  },
-  "client": {
-    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "browser": "Chrome 131",
-    "operatingSystem": "Windows 10/11",
-    "deviceType": "Desktop",
-    "language": "en-AU"
-  },
-  "request": {
-    "method": "GET",
-    "protocol": "https",
-    "timestamp": "2026-12-01T15:04:05+00:00"
-  }
-}</code></pre>
+            <pre><code class="language-json" id="response-body">// Requesting https://ip.audvy.me/api/json …</code></pre>
           </div>
         </div>
       </section>
