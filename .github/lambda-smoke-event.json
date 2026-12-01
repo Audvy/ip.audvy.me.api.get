@@ -1,0 +1,23 @@
+{
+  "resource": "/{proxy+}",
+  "path": "/api",
+  "httpMethod": "GET",
+  "headers": {
+    "X-Forwarded-For": "203.0.113.24",
+    "User-Agent": "github-actions-smoke-test",
+    "Accept": "*/*"
+  },
+  "queryStringParameters": null,
+  "pathParameters": null,
+  "body": null,
+  "isBase64Encoded": false,
+  "requestContext": {
+    "path": "/api",
+    "httpMethod": "GET",
+    "stage": "smoke-test",
+    "identity": {
+      "sourceIp": "203.0.113.24",
+      "userAgent": "github-actions-smoke-test"
+    }
+  }
+}
